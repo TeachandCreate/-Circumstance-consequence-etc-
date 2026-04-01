@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confused Words ЕГЭ - Интерактивное обучение</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Nunito', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 50%, #d4fc79 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .spring-petals {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 0C10 0 0 10 0 15C0 18 3 20 5 20C7 20 10 15 10 15C10 15 13 20 15 20C17 20 20 18 20 15C20 10 10 0 10 0Z' fill='%23ffb7c5' opacity='0.6'/%3E%3C/svg%3E") no-repeat center;
+            background-size: contain;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall 8s linear infinite;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg) translateX(100px);
+                opacity: 0;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+        }
+        
+        .word-card {
+            cursor: pointer;
+        }
+        
+        .word-card img {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+            object-position: center top;
+            transition: transform 0.3s ease;
+        }
+        
+        .word-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            border: 2px solid #667eea;
+            cursor: pointer;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .audio-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .audio-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.5);
+        }
+        
+        .audio-btn.playing {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .quiz-option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        
+        .quiz-option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .quiz-option.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .game-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .game-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .game-card.matched {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+        
+        .game-card.selected {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 700;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .score-display {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .usage-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .word-highlight {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f00;
+            animation: fall 3s linear forwards;
+            z-index: 100;
+        }
+        
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .nav-menu {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 10px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 20;
+        }
+        
+        .nav-item {
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .header-title {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .spring-decoration {
+            position: fixed;
+            width: 100px;
+            height: 100px;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <!-- Spring petals decoration -->
+    <div id="petalsContainer"></div>
+    
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4 header-title drop-shadow-lg">
+                🌸 Confused Words ЕГЭ
+            </h1>
+            <p class="text-white text-lg md:text-xl opacity-90 header-title">
+                circumstance • consequence • affair • accident • occasion • situation • event
+            </p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-menu flex flex-wrap justify-center gap-2 mb-8">
+            <div class="nav-item active" data-section="cards">📚 Карточки</div>
+            <div class="nav-item" data-section="quiz">📝 Квиз (20)</div>
+            <div class="nav-item" data-section="games">🎮 Игры</div>
+            <div class="nav-item" data-section="usage">💡 Разница</div>
+        </nav>
+
+        <!-- Cards Section -->
+        <section id="cards" class="section active">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Circumstance -->
+                <div class="card word-card">
+                    <img src="https://image.qwenlm.ai/public_source/b3db704b-9645-4d57-9b12-e83317275ba4/1a76b67f3-7ca6-4aaa-887f-c63ebc63f6f7.png" alt="circumstance">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-2xl font-bold text-purple-700">circumstance</h3>
+                            <button class="audio-btn" onclick="speakWord('circumstance', this)">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">обстоятельство</p>
+                        <p class="text-gray-600 text-sm">Факторы или условия, влияющие на ситуацию</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <p class="text-sm text-gray-500 italic">"Under no circumstances should you open this door."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Consequence -->
+                <div class="card word-card">
+                    <img src="https://image.qwenlm.ai/public_source/b3db704b-9645-4d57-9b12-e83317275ba4/1664c6dfb-36c4-430d-b7a1-4464c3fe0388.png" alt="consequence">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-2xl font-bold text-purple-700">consequence</h3>
+                            <button class="audio-btn" onclick="speakWord('consequence', this)">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">последствие</p>
+                        <p class="text-gray-600 text-sm">Результат действия или решения</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <p class="text-sm text-gray-500 italic">"You must accept the consequences of your actions."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Affair -->
+                <div class="card word-card">
+                    <img src="https://image.qwenlm.ai/public_source/b3db704b-9645-4d57-9b12-e83317275ba4/1c397043b-3c53-4543-8d92-9871e82eba43.png" alt="affair">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-2xl font-bold text-purple-700">affair</h3>
+                            <button class="audio-btn" onclick="speakWord('affair', this)">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">дела, интрижка</p>
+                        <p class="text-gray-600 text-sm">Дела (foreign affairs), романтическая связь</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <p class="text-sm text-gray-500 italic">"The minister handles foreign affairs."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accident -->
+                <div class="card word-card">
+                    <img src="https://image.qwenlm.ai/public_source/b3db704b-9645-4d57-9b12-e83317275ba4/10cddf1b4-c758-4b50-9149-6ad616e0a4a9.png" alt="accident">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-2xl font-bold text-purple-700">accident</h3>
+                            <button class="audio-btn" onclick="speakWord('accident', this)">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">несчастный случай</p>
+                        <p class="text-gray-600 text-sm">Непреднамеренное происшествие (car accident)</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <p class="text-sm text-gray-500 italic">"He was injured in a car accident."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Occasion -->
+                <div class="card word-card">
+                    <img src="https://image.qwenlm.ai/public_source/b3db704b-9645-4d57-9b12-e83317275ba4/1c5b0cab0-0c13-4125-9036-35b6f58d9e55.png" alt="occasion">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-2xl font-bold text-purple-700">occasion</h3>
+                            <button class="audio-btn" onclick="speakWord('occasion', this)">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">случай, повод</p>
+                        <p class="text-gray-600 text-sm">Особое событие, праздник (special occasion)</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <p class="text-sm text-gray-500 italic">"This is a special occasion for celebration."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Situation -->
+                <div class="card word-card">
+                    <img src="https://image.qwenlm.ai/public_source/b3db704b-9645-4d57-9b12-e83317275ba4/1e400d2f3-941b-4482-a751-a99019df1012.png" alt="situation">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-2xl font-bold text-purple-700">situation</h3>
+                            <button class="audio-btn" onclick="speakWord('situation', this)">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">ситуация</p>
+                        <p class="text-gray-600 text-sm">Положение дел, состояние (political situation)</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <p class="text-sm text-gray-500 italic">"The political situation is unstable."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event -->
+                <div class="card word-card">
+                    <img src="https://image.qwenlm.ai/public_source/b3db704b-9645-4d57-9b12-e83317275ba4/1a6f4077a-b5d2-401b-8eec-c7a293b138a3.png" alt="event">
+                    <div class="p-6">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-2xl font-bold text-purple-700">event</h3>
+                            <button class="audio-btn" onclick="speakWord('event', this)">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p class="text-gray-700 font-semibold mb-2">событие</p>
+                        <p class="text-gray-600 text-sm">Социальное или спортивное мероприятие</p>
+                        <div class="mt-3 pt-3 border-t border-gray-200">
+                            <p class="text-sm text-gray-500 italic">"The Olympic Games is a major sporting event."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz" class="section">
+            <div class="card p-8 max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-purple-700">📝 Квиз - Уровень B2</h2>
+                    <div class="text-right">
+                        <p class="text-gray-600">Вопрос <span id="currentQuestion">1</span> из 20</p>
+                        <div class="progress-bar w-40 mt-2">
+                            <div class="progress-fill" id="quizProgress" style="width: 5%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="quizContainer">
+                    <p class="text-xl text-gray-700 mb-6" id="quizQuestion">Loading...</p>
+                    <div id="quizOptions"></div>
+                </div>
+                
+                <div class="mt-6 flex justify-between items-center">
+                    <p class="text-gray-600">Счёт: <span id="quizScore" class="font-bold text-purple-700">0</span>/20</p>
+                    <button class="btn-primary" id="nextBtn" onclick="nextQuestion()" style="display: none;">Далее →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Games Section -->
+        <section id="games" class="section">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-white text-center mb-6 header-title">🎮 Игровые активности</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="card p-6 text-center cursor-pointer hover:shadow-2xl" onclick="startGame('memory')">
+                        <div class="text-6xl mb-4">🧩</div>
+                        <h3 class="text-2xl font-bold text-purple-700 mb-2">Memory Match</h3>
+                        <p class="text-gray-600">Найди пары слово-перевод</p>
+                    </div>
+                    <div class="card p-6 text-center cursor-pointer hover:shadow-2xl" onclick="startGame('wordorder')">
+                        <div class="text-6xl mb-4">📝</div>
+                        <h3 class="text-2xl font-bold text-purple-700 mb-2">Word Order</h3>
+                        <p class="text-gray-600">Составь правильное предложение</p>
+                    </div>
+                    <div class="card p-6 text-center cursor-pointer hover:shadow-2xl" onclick="startGame('speed')">
+                        <div class="text-6xl mb-4">⚡</div>
+                        <h3 class="text-2xl font-bold text-purple-700 mb-2">Speed Challenge</h3>
+                        <p class="text-gray-600">Быстрый выбор за время</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="gameArea" class="card p-8 hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-purple-700" id="gameTitle">Game</h3>
+                    <div>
+                        <span class="text-gray-600 mr-4">Счёт: <span id="gameScore" class="font-bold">0</span></span>
+                        <button class="btn-secondary" onclick="closeGame()">Закрыть</button>
+                    </div>
+                </div>
+                <div id="gameContent"></div>
+            </div>
+        </section>
+
+        <!-- Usage Section -->
+        <section id="usage" class="section">
+            <div class="card p-8 max-w-5xl mx-auto">
+                <h2 class="text-3xl font-bold text-purple-700 mb-6 text-center">💡 Разница в употреблении слов</h2>
+                
+                <div class="usage-box">
+                    <h3 class="text-xl font-bold text-purple-700 mb-3">📌 Circumstance vs Situation</h3>
+                    <p class="text-gray-700 mb-3">
+                        <span class="word-highlight">Circumstance</span> — отдельные факторы или условия, влияющие на событие (часто во множественном числе)
+                    </p>
+                    <p class="text-gray-600 italic mb-3">"Under no circumstances should you tell anyone."</p>
+                    <p class="text-gray-700">
+                        <span class="word-highlight">Situation</span> — общее положение дел, состояние в конкретный момент
+                    </p>
+                    <p class="text-gray-600 italic">"The economic situation is improving."</p>
+                </div>
+
+                <div class="usage-box">
+                    <h3 class="text-xl font-bold text-purple-700 mb-3">📌 Event vs Occasion</h3>
+                    <p class="text-gray-700 mb-3">
+                        <span class="word-highlight">Event</span> — запланированное мероприятие, событие (спортивное, социальное)
+                    </p>
+                    <p class="text-gray-600 italic mb-3">"The concert was the biggest event of the year."</p>
+                    <p class="text-gray-700">
+                        <span class="word-highlight">Occasion</span> — особый случай, повод для праздника или торжества
+                    </p>
+                    <p class="text-gray-600 italic">"Weddings are special occasions."</p>
+                </div>
+
+                <div class="usage-box">
+                    <h3 class="text-xl font-bold text-purple-700 mb-3">📌 Accident vs Incident</h3>
+                    <p class="text-gray-700 mb-3">
+                        <span class="word-highlight">Accident</span> — несчастный случай, непреднамеренное происшествие (авария)
+                    </p>
+                    <p class="text-gray-600 italic mb-3">"He died in a car accident."</p>
+                    <p class="text-gray-700">
+                        <span class="word-highlight">Incident</span> — инцидент, происшествие (может быть преднамеренным)
+                    </p>
+                    <p class="text-gray-600 italic">"There was an incident at the border."</p>
+                </div>
+
+                <div class="usage-box">
+                    <h3 class="text-xl font-bold text-purple-700 mb-3">📌 Consequence vs Result</h3>
+                    <p class="text-gray-700 mb-3">
+                        <span class="word-highlight">Consequence</span> — последствие (часто негативное), результат действия
+                    </p>
+                    <p class="text-gray-600 italic mb-3">"You must face the consequences of your decisions."</p>
+                    <p class="text-gray-700">
+                        <span class="word-highlight">Result</span> — результат (нейтральное слово)
+                    </p>
+                    <p class="text-gray-600 italic">"The result of the test was positive."</p>
+                </div>
+
+                <div class="usage-box">
+                    <h3 class="text-xl font-bold text-purple-700 mb-3">📌 Affair - многозначное слово</h3>
+                    <p class="text-gray-700 mb-3">
+                        <span class="word-highlight">Affair</span> может означать:
+                    </p>
+                    <ul class="text-gray-600 list-disc list-inside space-y-2">
+                        <li>Дела (foreign affairs — иностранные дела)</li>
+                        <li>Романтическая связь (love affair)</li>
+                        <li>Событие, мероприятие (a grand affair)</li>
+                        <li>Личное дело (It's none of your affair)</li>
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-r from-purple-100 to-pink-100 rounded-2xl p-6 mt-8">
+                    <h3 class="text-xl font-bold text-purple-700 mb-4">🎯 Ключевые коллокации для ЕГЭ</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="font-semibold text-purple-600">Circumstance:</p>
+                            <p class="text-gray-600 text-sm">under no circumstances, in any circumstance, due to circumstances</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-purple-600">Consequence:</p>
+                            <p class="text-gray-600 text-sm">face the consequences, as a consequence, serious consequences</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-purple-600">Occasion:</p>
+                            <p class="text-gray-600 text-sm">special occasion, on occasion, rise to the occasion</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-purple-600">Event:</p>
+                            <p class="text-gray-600 text-sm">sporting event, in the event of, major event</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-purple-600">Situation:</p>
+                            <p class="text-gray-600 text-sm">difficult situation, current situation, handle the situation</p>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-purple-600">Accident:</p>
+                            <p class="text-gray-600 text-sm">car accident, by accident, have an accident</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Modal -->
+        <div id="resultsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="card p-8 max-w-md mx-4 text-center">
+                <div class="text-6xl mb-4">🏆</div>
+                <h3 class="text-3xl font-bold text-purple-700 mb-4">Квиз завершён!</h3>
+                <p class="text-5xl font-bold mb-4">
+                    <span id="finalScore" class="score-display">0</span>/20
+                </p>
+                <p class="text-gray-600 mb-6" id="feedbackText">Отличная работа!</p>
+                <button class="btn-primary" onclick="restartQuiz()">Начать заново</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create spring petals
+        function createPetals() {
+            const container = document.getElementById('petalsContainer');
+            for (let i = 0; i < 15; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'spring-petals';
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.animationDelay = Math.random() * 8 + 's';
+                petal.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                container.appendChild(petal);
+            }
+        }
+        
+        createPetals();
+
+        // Quiz questions (20 B2 level)
+        const quizQuestions = [
+            {
+                question: "The company had to deal with the _____ of the financial crisis.",
+                options: ["circumstances", "consequences", "occasions", "events"],
+                correct: 1
+            },
+            {
+                question: "Under no _____ should you share your password with anyone.",
+                options: ["circumstances", "situations", "accidents", "affairs"],
+                correct: 0
+            },
+            {
+                question: "The wedding was a special _____ for the entire family.",
+                options: ["event", "occasion", "accident", "situation"],
+                correct: 1
+            },
+            {
+                question: "He was seriously injured in a car _____.",
+                options: ["incident", "occasion", "accident", "event"],
+                correct: 2
+            },
+            {
+                question: "The Olympic Games is the world's biggest sporting _____.",
+                options: ["occasion", "situation", "affair", "event"],
+                correct: 3
+            },
+            {
+                question: "The political _____ in the country remains unstable.",
+                options: ["situation", "circumstance", "occasion", "accident"],
+                correct: 0
+            },
+            {
+                question: "The minister is responsible for foreign _____.",
+                options: ["events", "affairs", "occasions", "accidents"],
+                correct: 1
+            },
+            {
+                question: "You need to accept the _____ of your actions.",
+                options: ["results", "consequences", "occasions", "situations"],
+                correct: 1
+            },
+            {
+                question: "It was purely by _____ that we met at the café.",
+                options: ["accident", "event", "occasion", "affair"],
+                correct: 0
+            },
+            {
+                question: "This calls for a celebration! It's quite an _____.",
+                options: ["accident", "occasion", "situation", "consequence"],
+                correct: 1
+            },
+            {
+                question: "The _____ surrounding his death remain mysterious.",
+                options: ["circumstances", "consequences", "events", "occasions"],
+                correct: 0
+            },
+            {
+                question: "We need to assess the _____ before making a decision.",
+                options: ["accident", "situation", "affair", "occasion"],
+                correct: 1
+            },
+            {
+                question: "The charity _____ raised over £50,000.",
+                options: ["accident", "event", "circumstance", "consequence"],
+                correct: 1
+            },
+            {
+                question: "She had a brief _____ with a married man.",
+                options: ["affair", "event", "occasion", "accident"],
+                correct: 0
+            },
+            {
+                question: "In the _____ of an emergency, call 911.",
+                options: ["accident", "situation", "event", "occasion"],
+                correct: 2
+            },
+            {
+                question: "The current economic _____ requires immediate action.",
+                options: ["accident", "situation", "affair", "consequence"],
+                correct: 1
+            },
+            {
+                question: "He rose to the _____ and delivered an excellent speech.",
+                options: ["accident", "occasion", "event", "situation"],
+                correct: 1
+            },
+            {
+                question: "The _____ of the storm caused widespread damage.",
+                options: ["consequences", "occasions", "affairs", "accidents"],
+                correct: 0
+            },
+            {
+                question: "It's a private _____ and none of your business.",
+                options: ["accident", "affair", "event", "consequence"],
+                correct: 1
+            },
+            {
+                question: "Due to unforeseen _____, the meeting has been cancelled.",
+                options: ["accidents", "circumstances", "occasions", "events"],
+                correct: 1
+            }
+        ];
+
+        // Game data
+        const wordPairs = [
+            { word: "circumstance", translation: "обстоятельство" },
+            { word: "consequence", translation: "последствие" },
+            { word: "affair", translation: "дела/интрижка" },
+            { word: "accident", translation: "несчастный случай" },
+            { word: "occasion", translation: "повод/случай" },
+            { word: "situation", translation: "ситуация" },
+            { word: "event", translation: "событие" }
+        ];
+
+        // State variables
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+        let currentGame = null;
+        let gameScore = 0;
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(item.dataset.section).classList.add('active');
+            });
+        });
+
+        // Text-to-Speech
+        function speakWord(word, btn) {
+            if ('speechSynthesis' in window) {
+                btn.classList.add('playing');
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                utterance.onend = () => btn.classList.remove('playing');
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Ваш браузер не поддерживает синтез речи');
+            }
+        }
+
+        // Quiz functions
+        function initQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            document.getElementById('quizScore').textContent = score;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            answered = false;
+            document.getElementById('currentQuestion').textContent = currentQuestion + 1;
+            document.getElementById('quizProgress').style.width = `${(currentQuestion + 1) * 5}%`;
+            
+            const q = quizQuestions[currentQuestion];
+            document.getElementById('quizQuestion').textContent = q.question;
+            
+            const optionsDiv = document.getElementById('quizOptions');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.textContent = option;
+                div.onclick = () => selectOption(index, div);
+                optionsDiv.appendChild(div);
+            });
+            
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+
+        function selectOption(index, element) {
+            if (answered) return;
+            answered = true;
+            
+            const q = quizQuestions[currentQuestion];
+            const options = document.querySelectorAll('.quiz-option');
+            
+            if (index === q.correct) {
+                element.classList.add('correct');
+                score++;
+                document.getElementById('quizScore').textContent = score;
+            } else {
+                element.classList.add('wrong');
+                options[q.correct].classList.add('correct');
+            }
+            
+            document.getElementById('nextBtn').style.display = 'block';
+            
+            if (currentQuestion === quizQuestions.length - 1) {
+                document.getElementById('nextBtn').textContent = 'Завершить';
+            } else {
+                document.getElementById('nextBtn').textContent = 'Далее →';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizQuestions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const modal = document.getElementById('resultsModal');
+            const finalScore = document.getElementById('finalScore');
+            const feedback = document.getElementById('feedbackText');
+            
+            finalScore.textContent = score;
+            
+            if (score >= 18) {
+                feedback.textContent = '🌟 Превосходно! Вы мастер!';
+                createConfetti();
+            } else if (score >= 14) {
+                feedback.textContent = '👍 Отличный результат!';
+            } else if (score >= 10) {
+                feedback.textContent = '😊 Хорошо, но можно лучше!';
+            } else {
+                feedback.textContent = '📚 Повторите материал и попробуйте снова!';
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            document.getElementById('resultsModal').classList.add('hidden');
+            initQuiz();
+        }
+
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#43e97b', '#ffb7c5'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animation = 'confettiFall ' + (Math.random() * 2 + 2) + 's linear forwards';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 4000);
+            }
+        }
+
+        // Game functions
+        function startGame(gameType) {
+            currentGame = gameType;
+            gameScore = 0;
+            document.getElementById('gameArea').classList.remove('hidden');
+            document.getElementById('gameScore').textContent = gameScore;
+            
+            const content = document.getElementById('gameContent');
+            
+            if (gameType === 'memory') {
+                document.getElementById('gameTitle').textContent = '🧩 Memory Match';
+                initMemoryGame(content);
+            } else if (gameType === 'wordorder') {
+                document.getElementById('gameTitle').textContent = '📝 Word Order';
+                initWordOrderGame(content);
+            } else if (gameType === 'speed') {
+                document.getElementById('gameTitle').textContent = '⚡ Speed Challenge';
+                initSpeedGame(content);
+            }
+        }
+
+        function closeGame() {
+            document.getElementById('gameArea').classList.add('hidden');
+            currentGame = null;
+        }
+
+        // Memory Game
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+
+        function initMemoryGame(container) {
+            matchedPairs = 0;
+            flippedCards = [];
+            
+            const cards = [];
+            wordPairs.forEach((pair, index) => {
+                cards.push({ id: index, text: pair.word, type: 'word' });
+                cards.push({ id: index, text: pair.translation, type: 'translation' });
+            });
+            
+            cards.sort(() => Math.random() - 0.5);
+            
+            container.innerHTML = '<div class="grid grid-cols-4 gap-4" id="memoryGrid"></div>';
+            const grid = document.getElementById('memoryGrid');
+            
+            cards.forEach((card, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'game-card';
+                cardEl.dataset.index = index;
+                cardEl.dataset.id = card.id;
+                cardEl.innerHTML = `<div class="text-2xl">🌸</div>`;
+                cardEl.onclick = () => flipCard(cardEl, card);
+                grid.appendChild(cardEl);
+            });
+        }
+
+        function flipCard(cardEl, card) {
+            if (flippedCards.length >= 2 || cardEl.classList.contains('matched') || cardEl.classList.contains('selected')) return;
+            
+            cardEl.classList.add('selected');
+            cardEl.innerHTML = `<div class="text-lg font-bold">${card.text}</div>`;
+            flippedCards.push({ el: cardEl, card });
+            
+            if (flippedCards.length === 2) {
+                const [first, second] = flippedCards;
+                
+                if (first.card.id === second.card.id && first.card.type !== second.card.type) {
+                    first.el.classList.add('matched');
+                    second.el.classList.add('matched');
+                    gameScore += 10;
+                    matchedPairs++;
+                    
+                    if (matchedPairs === wordPairs.length) {
+                        setTimeout(() => {
+                            alert(`🎉 Победа! Счёт: ${gameScore}`);
+                            closeGame();
+                        }, 500);
+                    }
+                } else {
+                    setTimeout(() => {
+                        first.el.classList.remove('selected');
+                        second.el.classList.remove('selected');
+                        first.el.innerHTML = `<div class="text-2xl">🌸</div>`;
+                        second.el.innerHTML = `<div class="text-2xl">🌸</div>`;
+                    }, 1000);
+                }
+                
+                flippedCards = [];
+                document.getElementById('gameScore').textContent = gameScore;
+            }
+        }
+
+        // Word Order Game
+        const sentences = [
+            { words: ["You", "must", "accept", "the", "consequences"], correct: "You must accept the consequences" },
+            { words: ["Under", "no", "circumstances", "should", "you"], correct: "Under no circumstances should you" },
+            { words: ["It", "was", "a", "special", "occasion"], correct: "It was a special occasion" },
+            { words: ["He", "had", "a", "car", "accident"], correct: "He had a car accident" },
+            { words: ["The", "situation", "is", "getting", "worse"], correct: "The situation is getting worse" }
+        ];
+        let currentSentence = 0;
+
+        function initWordOrderGame(container) {
+            currentSentence = 0;
+            showWordOrderSentence(container);
+        }
+
+        function showWordOrderSentence(container) {
+            if (currentSentence >= sentences.length) {
+                container.innerHTML = `<div class="text-center"><p class="text-2xl mb-4">🎉 Игра завершена!</p><p class="text-xl">Счёт: ${gameScore}</p></div>`;
+                return;
+            }
+            
+            const sentence = sentences[currentSentence];
+            const words = [...sentence.words].sort(() => Math.random() - 0.5);
+            
+            container.innerHTML = `
+                <p class="text-lg mb-4 text-center">Составьте предложение:</p>
+                <div class="flex flex-wrap justify-center gap-2 mb-6" id="wordBank"></div>
+                <div class="border-2 border-dashed border-purple-300 rounded-lg p-4 min-h-16 mb-4" id="answerArea"></div>
+                <button class="btn-primary" onclick="checkWordOrder()">Проверить</button>
+            `;
+            
+            const wordBank = document.getElementById('wordBank');
+            words.forEach((word, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-secondary';
+                btn.textContent = word;
+                btn.onclick = () => addWordToAnswer(word, btn);
+                wordBank.appendChild(btn);
+            });
+        }
+
+        function addWordToAnswer(word, btn) {
+            const answerArea = document.getElementById('answerArea');
+            const wordEl = document.createElement('span');
+            wordEl.className = 'inline-block bg-purple-100 text-purple-700 px-3 py-1 rounded-full mr-2 mb-2 cursor-pointer';
+            wordEl.textContent = word;
+            wordEl.onclick = () => {
+                wordEl.remove();
+                btn.disabled = false;
+            };
+            answerArea.appendChild(wordEl);
+            btn.disabled = true;
+        }
+
+        function checkWordOrder() {
+            const answerArea = document.getElementById('answerArea');
+            const userAnswer = Array.from(answerArea.children).map(el => el.textContent).join(' ');
+            
+            if (userAnswer === sentences[currentSentence].correct) {
+                gameScore += 20;
+                document.getElementById('gameScore').textContent = gameScore;
+                currentSentence++;
+                setTimeout(() => showWordOrderSentence(document.getElementById('gameContent')), 500);
+            } else {
+                answerArea.classList.add('bg-red-100');
+                setTimeout(() => answerArea.classList.remove('bg-red-100'), 500);
+            }
+        }
+
+        // Speed Game
+        let speedTimer;
+        let timeLeft = 30;
+
+        function initSpeedGame(container) {
+            timeLeft = 30;
+            gameScore = 0;
+            document.getElementById('gameScore').textContent = gameScore;
+            
+            container.innerHTML = `
+                <div class="text-center mb-4">
+                    <p class="text-2xl font-bold">⏱️ Время: <span id="speedTimer">${timeLeft}</span>s</p>
+                </div>
+                <div id="speedQuestion" class="text-center"></div>
+            `;
+            
+            showSpeedQuestion();
+            
+            speedTimer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('speedTimer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(speedTimer);
+                    container.innerHTML = `<div class="text-center"><p class="text-2xl mb-4">⏰ Время вышло!</p><p class="text-xl">Счёт: ${gameScore}</p></div>`;
+                }
+            }, 1000);
+        }
+
+        function showSpeedQuestion() {
+            if (timeLeft <= 0) return;
+            
+            const word = wordPairs[Math.floor(Math.random() * wordPairs.length)];
+            const options = [word.translation, ...wordPairs.filter(w => w.word !== word.word).slice(0, 3).map(w => w.translation)];
+            options.sort(() => Math.random() - 0.5);
+            
+            const container = document.getElementById('speedQuestion');
+            container.innerHTML = `
+                <p class="text-2xl font-bold text-purple-700 mb-6">${word.word}</p>
+                <div class="grid grid-cols-2 gap-4">
+                    ${options.map(opt => `
+                        <button class="btn-secondary" onclick="checkSpeedAnswer('${opt}', '${word.translation}')">${opt}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkSpeedAnswer(selected, correct) {
+            if (selected === correct) {
+                gameScore += 5;
+                document.getElementById('gameScore').textContent = gameScore;
+            }
+            showSpeedQuestion();
+        }
+
+        // Initialize
+        initQuiz();
+    </script>
+</body>
+</html>
+
